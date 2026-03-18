@@ -1,0 +1,31 @@
+services:
+  proxy:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - mon-app
+    networks:
+      - zone-privee
+
+  mon-app:
+    build: .
+    networks:
+      - zone-privee
+
+  api-stats:
+    image: busybox
+    command: sh -c "while true; do echo 'Service Stats en ligne'; sleep 10; done"
+    networks:
+      - zone-privee
+
+  ma-base:
+    image: redis:alpine   # On utilise Redis (léger et rapide)
+    networks:
+      - zone-privee
+
+networks:
+  zone-privee:            # On définit notre propre réseau
+    driver: bridge
